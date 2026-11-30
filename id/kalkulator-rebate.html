@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kalkulator Rebate — Indorebate</title>
-<meta name="description" content="Hitung estimasi rebate per lot untuk broker mitra Indorebate: Exness, Headway, dan TMGM.">
+<title>Kalkulator Rebate Forex: Estimasi Rebate Anda | Indorebate</title>
+<meta name="description" content="Hitung estimasi rebate forex Anda dengan kalkulator Indorebate: pilih broker dan jenis akun, isi spread dan total lot, lalu lihat hasilnya langsung.">
 <link rel="canonical" href="https://indorebate.com/id/kalkulator-rebate.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Indorebate" />
 <meta property="og:locale" content="id_ID" />
 <meta property="og:locale:alternate" content="en_US" />
-<meta property="og:title" content="Kalkulator Rebate — Indorebate" />
-<meta property="og:description" content="Hitung estimasi rebate per lot untuk broker mitra Indorebate: Exness, Headway, dan TMGM." />
+<meta property="og:title" content="Kalkulator Rebate Forex: Estimasi Rebate Anda | Indorebate" />
+<meta property="og:description" content="Hitung estimasi rebate forex Anda dengan kalkulator Indorebate: pilih broker dan jenis akun, isi spread dan total lot, lalu lihat hasilnya langsung." />
 <meta property="og:url" content="https://indorebate.com/id/kalkulator-rebate.html" />
 <meta property="og:image" content="https://indorebate.com/images/og-image-id.png" />
 <meta property="og:image:type" content="image/png" />
@@ -19,8 +19,8 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Indorebate: Dapatkan Rebate Otomatis dari Setiap Trading, rebate forex di 8 broker mitra" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Kalkulator Rebate — Indorebate" />
-<meta name="twitter:description" content="Hitung estimasi rebate per lot untuk broker mitra Indorebate: Exness, Headway, dan TMGM." />
+<meta name="twitter:title" content="Kalkulator Rebate Forex: Estimasi Rebate Anda | Indorebate" />
+<meta name="twitter:description" content="Hitung estimasi rebate forex Anda dengan kalkulator Indorebate: pilih broker dan jenis akun, isi spread dan total lot, lalu lihat hasilnya langsung." />
 <meta name="twitter:image" content="https://indorebate.com/images/og-image-id.png" />
 <link rel="alternate" hreflang="id" href="https://indorebate.com/id/kalkulator-rebate.html" />
 <link rel="alternate" hreflang="en" href="https://indorebate.com/rebate-calculator.html" />
@@ -121,7 +121,7 @@
     color: var(--gold-lt); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
     padding: 6px 14px; border-radius: 100px; margin-bottom: 20px;
   }
-  .hero-badge::before { content: '🎁'; }
+  .hero-badge::before { content: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23E8B84B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='8' width='18' height='4' rx='1'/><path d='M12 8v13M5 12v9h14v-9M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2'/></svg>"); }
   .page-hero h1 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 2.6rem; font-weight: 800; line-height: 1.2;
@@ -177,26 +177,112 @@
     .nav-actions { gap: 6px; }
     .nav-cta { padding: 10px 16px; font-size: .8rem; }
   }
+.sh{--navy:#0B1B3A;--navy-2:#14305e;--gold:#C9973A;--gold-lt:#E8B84B;--gold-ink:#8A6420;--gold-pale:#FDF3E0;--ink:#1b2438;--muted:#556074;--line:#e2e7ee;--soft:#f5f7fa;--r:12px;display:contents;font:16px/1.65 Inter,system-ui,sans-serif;color:var(--ink)}
+.sh *{box-sizing:border-box;margin:0;padding:0}
+.sh .i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sh .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sh .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:10px;font:600 .95rem 'Plus Jakarta Sans',Inter,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.sh .btn-gold{background:var(--gold);color:var(--navy)}
+.sh .btn-gold:hover{background:var(--gold-lt)}
+.sh .btn-line{border-color:rgba(255,255,255,.4);color:#fff}
+.sh .btn-line:hover{background:rgba(255,255,255,.1)}
+.sh .btn-navy{background:var(--navy);color:#fff}
+.sh .btn-navy:hover{background:var(--navy-2)}
+.sh .btn-out{border-color:var(--navy);color:var(--navy);background:#fff}
+.sh .btn-out:hover{background:var(--soft)}
+.sh .btn.sm{padding:8px 16px;font-size:.88rem}
+.sh .top{background:var(--navy);color:#fff;text-align:center;font-size:.88rem;padding:8px 16px}
+.sh .top a{color:var(--gold-lt);text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.sh .top a:hover{text-decoration:underline}
+.sh header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.sh .nav{display:flex;align-items:center;gap:20px;height:64px}
+.sh .logo-t{font:800 1.2rem 'Plus Jakarta Sans',sans-serif;color:var(--navy);text-decoration:none;letter-spacing:.01em;margin-right:auto}
+.sh .logo-t b{color:var(--gold-ink);font-weight:800}
+.sh .links{display:flex;gap:22px;list-style:none}
+.sh .links a{color:var(--ink);text-decoration:none;font-size:.92rem;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.sh .links a:hover{color:var(--gold-ink)}
+.sh .lang{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px;flex:none}
+.sh .lang a{padding:4px 10px;border-radius:7px;font-size:.8rem;font-weight:700;color:var(--muted);text-decoration:none;line-height:1.3}
+.sh .lang a:hover{color:var(--navy)}
+.sh .lang a[aria-current]{background:var(--navy);color:#fff}
+.sh .menu-b{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:7px;color:var(--navy);cursor:pointer}
+.sh footer{background:var(--navy);color:#b4c0d8;padding:52px 0 28px;font-size:.92rem}
+.sh .f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;margin-bottom:32px}
+.sh footer h4{color:#fff;font:700 .95rem 'Plus Jakarta Sans',sans-serif;margin-bottom:12px}
+.sh footer ul{list-style:none;display:grid;gap:7px}
+.sh footer a{color:#b4c0d8;text-decoration:none}
+.sh footer a:hover{color:var(--gold-lt)}
+.sh .f-soc{display:flex;gap:10px;margin-top:14px}
+.sh .f-soc a{width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;display:grid;place-items:center}
+.sh .disc{border:1px solid rgba(232,184,75,.35);background:rgba(232,184,75,.07);border-radius:10px;padding:16px 18px;font-size:.88rem;color:#d3dbea}
+.sh .disc strong{color:var(--gold-lt)}
+.sh .copy{margin-top:22px;font-size:.84rem;text-align:center}
+@media(max-width:900px){.sh .menu-b{display:block}
+.sh .links{display:none;position:absolute;left:0;right:0;top:64px;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;gap:0;padding:8px 20px 14px}
+.sh header.open .links{display:flex}
+.sh .links a{padding:11px 0}}
+@media(max-width:760px){.sh .f-grid{grid-template-columns:1fr}
+.sh .nav .btn{padding:8px 14px}}
+@media(max-width:480px){.sh .nav{gap:10px}
+.sh .logo-t{font-size:1.02rem;min-width:0}
+.sh .lang a{padding:3px 7px;font-size:.74rem}
+.sh .nav .btn{padding:8px 12px;font-size:.86rem}
+.sh .menu-b{padding:6px;flex:none}}
+@media(max-width:350px){.sh .lang{display:none}}
+@media(prefers-reduced-motion:reduce){.sh *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.sh .btn{box-shadow:none;text-transform:none;letter-spacing:normal;transform:none}
+.sh header{z-index:100}
+.sh .top a{color:var(--gold-lt)}
+.sh .btn{animation:none;filter:none}.sh .btn::before,.sh .btn::after{content:none}
+.sh .cbar{background:#f5f7fa;border-bottom:1px solid #e2e7ee;padding:10px 0;font-size:.86rem;line-height:1.5}
+.sh .cbar ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;color:#556074}
+.sh .cbar li+li::before{content:"/";margin-right:8px;opacity:.6}
+.sh .cbar a{color:#556074;text-decoration:none}.sh .cbar a:hover{color:#0B1B3A;text-decoration:underline}.sh .cbar [aria-current]{color:#0B1B3A;font-weight:600}
+
+@media(max-width:760px){table.feature-table{display:block;max-width:100%;overflow-x:auto}}
+body{overflow-x:hidden}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://indorebate.com/id/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator rebate", "item": "https://indorebate.com/id/kalkulator-rebate.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Kalkulator Rebate Indorebate", "description": "Hitung estimasi rebate forex Anda dengan kalkulator Indorebate: pilih broker dan jenis akun, isi spread dan total lot, lalu lihat hasilnya langsung.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
-<nav>
-  <div class="nav-inner">
-    <a href="/id/" class="logo">INDO<span>REBATE</span></a>
-    <ul class="nav-links">
-      <li><a href="/id/">Beranda</a></li>
-      <li><a href="/id/#broker">Broker</a></li>
-      <li><a href="/id/#cara-kerja">Cara Kerja</a></li>
-      <li><a href="/id/rebate.html">Apa itu Rebate</a></li>
-      <li><a href="/id/tools-gratis.html">🎁 Tools Gratis</a></li>
-      <li><a href="/id/kalkulator-rebate.html" class="active">🧮 Kalkulator</a></li>
-    </ul>
-    <div class="nav-actions">
-      <div class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/id/kalkulator-rebate.html" class="current" aria-current="true" hreflang="id" lang="id">ID</a><a href="/rebate-calculator.html" hreflang="en" lang="en">EN</a></div>
-      <a href="/id/validasi.html" target="_blank" rel="noopener noreferrer" class="nav-cta">Validasi</a>
-    </div>
-  </div>
-</nav>
+<div class="sh">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-6 10 6z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3M17 14h.01"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 3 2.5 10.5l6.5 2.5 2.5 6.5z"/><path d="M21.5 3 9 13"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/></symbol></defs></svg>
+<div class="top"><a href="/id/tools-gratis.html"><svg class="i"><use href="#i-gift"/></svg>EA Trading Tools gratis untuk member. Klaim sekarang</a></div>
+<header id="hd">
+ <div class="wrap nav">
+  <a class="logo-t" href="/id/">INDO<b>REBATE</b></a>
+  <ul class="links" id="links">
+   <li><a href="/id/#broker">Broker</a></li>
+   <li><a href="/id/#cara-kerja">Cara Kerja</a></li>
+   <li><a href="/id/rebate.html">Apa itu Rebate</a></li>
+   <li><a href="/id/tools-gratis.html"><svg class="i"><use href="#i-gift"/></svg>Tools Gratis</a></li>
+   <li><a href="/id/kalkulator-rebate.html"><svg class="i"><use href="#i-calc"/></svg>Kalkulator</a></li>
+  </ul>
+  <span class="lang" role="group" aria-label="Bahasa"><a href="/id/kalkulator-rebate.html" hreflang="id" lang="id" title="Bahasa Indonesia" aria-current="true">ID</a><a href="/rebate-calculator.html" hreflang="en" lang="en" title="English">EN</a></span>
+  <a class="btn btn-gold sm" href="/id/validasi.html">Validasi</a>
+  <button class="menu-b" id="mb" aria-label="Buka menu" aria-expanded="false" aria-controls="links"><svg class="i"><use href="#i-menu"/></svg></button>
+ </div>
+</header>
+<div class="cbar"><div class="wrap"><div role="navigation" aria-label="Breadcrumb"><ol><li><a href="/id/">Beranda</a></li><li aria-current="page">Kalkulator rebate</li></ol></div></div></div>
+</div>
 
 <section class="page-hero" style="padding-bottom:96px;">
   <div class="page-hero-inner">
@@ -236,27 +322,43 @@
   </div>
 </section>
 
-<footer style="background:var(--navy);padding:48px 24px 24px;">
-  <div style="max-width:1200px;margin:0 auto;">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;padding-bottom:24px;">
-      <a href="/id/" class="logo" style="color:var(--white)">INDO<span style="color:var(--gold)">REBATE</span></a>
-      <div style="display:flex;gap:20px;">
-        <a href="https://t.me/cs_indorebate_bot?start=web_id" style="color:rgba(255,255,255,.7);text-decoration:none;">💬 Customer Service</a>
-        <a href="mailto:support@indorebate.com" style="color:rgba(255,255,255,.7);text-decoration:none;">✉️ Email</a>
-      </div>
+<div class="sh">
+<footer>
+ <div class="wrap">
+  <div class="f-grid">
+   <div>
+    <a class="logo-t" href="/id/" style="color:#fff">INDO<b style="color:var(--gold-lt)">REBATE</b></a>
+    <p style="margin-top:10px;max-width:26em">Partner rebate multi broker. Rebate otomatis ke akun trading lewat sistem auto rebate resmi broker.</p>
+    <div class="f-soc">
+     <a href="https://t.me/cs_indorebate_bot?start=web_id" aria-label="Customer Service Indorebate"><svg class="i"><use href="#i-send"/></svg></a>
+     <a href="mailto:support@indorebate.com" aria-label="Email Indorebate"><svg class="i"><use href="#i-mail"/></svg></a>
     </div>
-    <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:20px;">
-      <p style="color:rgba(255,255,255,.45);font-size:.8rem;line-height:1.6;">
-        <strong style="color:rgba(255,255,255,.6)">Disclaimer:</strong>
-        Indorebate bukan merupakan bagian dari Broker Forex manapun, hanya sebagai mitra yang bertugas untuk memberi kemudahan dan fasilitas tambahan trading kepada klien. Hasil kalkulator hanya perkiraan dan bukan jaminan. Forex trading mempunyai risiko kehilangan dana. Gunakan dana secara bijak. Indorebate tidak mengajak, mempromosikan, ataupun merekomendasikan broker tertentu. Indorebate hanya memfasilitasi pengembalian sebagian komisi (rebate) kepada trader yang telah memilih sendiri brokernya. Keputusan untuk memilih broker dan bertransaksi sepenuhnya menjadi tanggung jawab masing-masing trader.
-      </p>
-      <div style="color:rgba(255,255,255,.35);font-size:.8rem;margin-top:12px;">© 2026 Indorebate</div>
-    </div>
+   </div>
+   <div><h4>Halaman</h4><ul>
+    <li><a href="/id/rebate.html">Apa itu Rebate</a></li>
+    <li><a href="/id/tools-gratis.html">Tools EA Gratis</a></li>
+    <li><a href="/id/kalkulator-rebate.html">Kalkulator Rebate</a></li>
+    <li><a href="/id/#faq">FAQ</a></li>
+    <li><a href="/id/validasi.html">Validasi Akun</a></li>
+    <li><a href="https://t.me/sintaadmin_bot?start=pindah">Pindah Mitra</a></li>
+   </ul></div>
+   <div><h4>Perusahaan</h4><ul><li><a href="/id/tentang-kami.html">Tentang Kami</a></li><li><a href="/id/syarat-layanan.html">Syarat Layanan</a></li><li><a href="/id/kontak.html">Kontak</a></li></ul></div>
+   <div><h4>Info broker</h4><ul>
+    <li><a href="/id/rebate-headway.html">Headway</a></li><li><a href="/id/rebate-exness.html">Exness</a></li>
+    <li><a href="/id/rebate-hfm.html">HFM</a></li><li><a href="/id/rebate-tickmill.html">Tickmill</a></li>
+    <li><a href="/id/rebate-justmarkets.html">JustMarkets</a></li><li><a href="/id/rebate-roboforex.html">RoboForex</a></li>
+    <li><a href="/id/rebate-xm.html">XM Global</a></li><li><a href="/id/rebate-tmgm.html">TMGM</a></li>
+   </ul></div>
   </div>
+  <p class="disc"><strong>Peringatan risiko.</strong> Trading forex berisiko kehilangan dana, gunakan dana secara bijak. Indorebate bukan bagian dari broker forex mana pun. Kami hanya mitra yang memberi kemudahan dan fasilitas tambahan trading kepada klien, dan tidak ikut menyimpan dana klien.<br><br><strong>Netralitas broker.</strong> Indorebate tidak mengajak, mempromosikan, ataupun merekomendasikan broker tertentu. Indorebate hanya memfasilitasi pengembalian sebagian komisi (rebate) kepada trader yang telah memilih sendiri brokernya. Keputusan untuk memilih broker dan bertransaksi sepenuhnya menjadi tanggung jawab masing-masing trader.</p>
+  <p class="copy">&copy; 2026 Indorebate. Beroperasi sejak 2020 dari Singapura.</p>
+ </div>
 </footer>
+</div>
 
 <script src="/rebate-rates.js"></script>
 <script src="/rebate-calc.js"></script>
+<script>(function(){var hd=document.getElementById('hd'),mb=document.getElementById('mb');mb.addEventListener('click',function(){var o=hd.classList.toggle('open');mb.setAttribute('aria-expanded',o)});document.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',function(){hd.classList.remove('open');mb.setAttribute('aria-expanded',false)})});})();</script>
 <script src="/cs-widget.js?v=1" defer></script>
 </body>
 </html>
