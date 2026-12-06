@@ -308,6 +308,23 @@ button:disabled{
 
 @media(max-width:760px){table.feature-table{display:block;max-width:100%;overflow-x:auto}}
 body{overflow-x:hidden}
+
+/* ---- Panel sukses validasi ---- */
+.success-panel{margin-top:8px;padding:28px 22px;background:#ecfdf3;border:1px solid #a7e3c0;border-radius:14px;text-align:center}
+.success-panel[hidden]{display:none}
+.success-panel,#validationForm{scroll-margin-top:90px}
+.success-panel .sp-icon{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#1a7f4b;color:#fff;display:grid;place-items:center}
+.success-panel h2{font-size:1.35rem;color:#14532d;margin:0 0 8px;text-transform:none}
+.success-panel .sp-sub{color:#166534;margin:0 0 18px;line-height:1.6}
+.success-panel .sp-sum{text-align:left;background:#fff;border:1px solid #cdeedb;border-radius:10px;padding:4px 16px;margin:0 0 16px}
+.success-panel .sp-sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e3f4ea}
+.success-panel .sp-sum div:last-child{border-bottom:0}
+.success-panel dt{color:#4b6b58;font-size:.88rem}
+.success-panel dd{font-weight:600;color:#14532d;word-break:break-all;text-align:right;margin:0}
+.success-panel .sp-next{text-align:left;margin:0 0 18px 20px;padding:0;color:#14532d;font-size:.95rem;line-height:1.65}
+.success-panel .sp-next li{margin-bottom:6px}
+.success-panel .sp-again{background:#fff;border:1.5px solid #14532d;color:#14532d;border-radius:10px;padding:11px 20px;font-weight:600;cursor:pointer;font-size:.95rem;text-transform:none}
+.success-panel .sp-again:hover{background:#f0fdf4}
 </style>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://indorebate.com/"}, {"@type": "ListItem", "position": 2, "name": "Validate account", "item": "https://indorebate.com/validate.html"}]}</script>
@@ -440,6 +457,14 @@ body{overflow-x:hidden}
     <div id="formMessage" class="form-message" role="status"></div>
 
 </form>
+<div id="successPanel" class="success-panel" hidden role="status" aria-live="polite">
+  <div class="sp-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+  <h2>Validation request received</h2>
+  <p class="sp-sub" id="spSub"></p>
+  <dl class="sp-sum"><div><dt>Broker</dt><dd id="spBroker"></dd></div><div><dt>Trading account</dt><dd id="spAccount"></dd></div><div><dt>Email</dt><dd id="spEmail"></dd></div></dl>
+  <ul class="sp-next"><li>We will email you the validation result (successful or not) within 1x24 hours. Please also check your <strong>Spam/Promotions</strong> folder.</li><li><strong>No need to submit again</strong> with the same details. Repeated submissions do not speed up the process.</li><li>Once validation is successful, <strong>start trading on the validated account</strong> (not your old one) so your rebate is credited.</li></ul>
+  <button type="button" id="spAgain" class="sp-again">Validate another account</button>
+</div>
 
 <!-- Pengingat cek email disembunyikan sementara (kuota Resend habis, jadi
      email konfirmasi mungkin belum terkirim). Hapus style="display:none;"
@@ -719,7 +744,7 @@ body{overflow-x:hidden}
             var data = await res.json();
 
             if (res.ok && data.success) {
-                showMessage('Thank you! We have received your validation request. Please check your email for confirmation.', 'success');
+                showSuccess({ broker: payload.broker_name, account: payload.account_number, email: payload.email }, !!data.duplicate);
                 form.reset();
             } else {
                 showMessage(serverError(data.error), 'error');
@@ -727,7 +752,7 @@ body{overflow-x:hidden}
         } catch (err) {
             clearTimeout(timeoutId);
             if (err.name === 'AbortError') {
-                showMessage('The server is not responding. Please try again in a moment.', 'error');
+                showMessage('The server is taking too long to respond. Your request may already have been received, so please check your email (including your Spam folder) and wait a few minutes before trying again.', 'error');
             } else {
                 showMessage('Unable to connect to the server. Check your internet connection and try again.', 'error');
             }
@@ -750,6 +775,44 @@ body{overflow-x:hidden}
             try { turnstile.reset(turnstileWidgetId); } catch (e) {}
         }
     }
+
+    // ---------- Panel sukses (menggantikan formulir setelah terkirim) ----------
+    var successPanel = document.getElementById('successPanel');
+    var STORE_KEY = 'validasiSubmitted';
+    var STORE_MAX_AGE_MS = 30 * 60 * 1000;
+    var OK_TEXT = 'Thank you! We have received your validation details.';
+    var DUP_TEXT = 'We already received a request with the same details earlier, so there is no need to send it again.';
+    function maskEmail(e) {
+        var p = String(e).split('@');
+        return p.length === 2 ? p[0].charAt(0) + '***@' + p[1] : e;
+    }
+    function showSuccess(info, duplicate, silent) {
+        document.getElementById('spBroker').textContent = info.broker;
+        document.getElementById('spAccount').textContent = info.account;
+        document.getElementById('spEmail').textContent = maskEmail(info.email);
+        document.getElementById('spSub').textContent = duplicate ? DUP_TEXT : OK_TEXT;
+        showMessage('', '');
+        form.style.display = 'none';
+        successPanel.hidden = false;
+        try { sessionStorage.setItem(STORE_KEY, JSON.stringify({ broker: info.broker, account: info.account, email: info.email, at: Date.now() })); } catch (e) {}
+        if (!silent) successPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function showFormAgain() {
+        successPanel.hidden = true;
+        form.style.display = '';
+        form.reset();
+        try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+        updateOldAccountWarning();
+        updateEmailMismatch();
+        updateSubmitState();
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.getElementById('spAgain').addEventListener('click', showFormAgain);
+    // Kalau halaman dimuat ulang tak lama setelah mengirim, tampilkan panel sukses, bukan formulir kosong.
+    try {
+        var saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
+        if (saved && Date.now() - saved.at < STORE_MAX_AGE_MS) showSuccess(saved, false, true);
+    } catch (e) {}
 
     updateOldAccountWarning();
     updateSubmitState();
