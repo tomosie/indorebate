@@ -65,10 +65,10 @@
     ".csw:hover{background:#14305e}.csw:focus-visible,.csp button:focus-visible,.csp a:focus-visible,.csp textarea:focus-visible{outline:3px solid #E8B84B;outline-offset:2px}" +
     ".csw svg{width:20px;height:20px;fill:none;stroke:#E8B84B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}" +
     ".csp,.csp *{box-sizing:border-box}" +
-    ".csp{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:41;width:370px;max-width:calc(100vw - 32px);" +
+    ".csp{margin:0;padding:0;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:41;width:370px;max-width:calc(100vw - 32px);" +
     "height:min(560px,calc(100vh - 110px));height:min(560px,calc(100dvh - 110px));display:none;flex-direction:column;background:#fff;color:#1b2430;" +
     "border:1px solid #d9dee5;border-radius:16px;box-shadow:0 12px 40px rgba(11,27,58,.28);overflow:hidden;font:400 14.5px/1.5 'Plus Jakarta Sans',Inter,system-ui,sans-serif}" +
-    ".csp.on{display:flex}" +
+    ".csp.csp-on{display:flex}" +
     ".csp-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#0B1B3A;color:#fff;flex:none;padding-top:calc(12px + env(safe-area-inset-top,0px))}" +
     ".csp-a{width:36px;height:36px;border-radius:50%;background:#C9973A;color:#0B1B3A;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}" +
     ".csp-t{flex:1;min-width:0}.csp-t b{display:block;font-size:15px}.csp-t span{display:block;font-size:12px;color:#c8d2e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -76,8 +76,8 @@
     ".csp-h button:hover{background:rgba(255,255,255,.12)}" +
     ".csp-m{flex:1;overflow-y:auto;padding:14px;background:#f5f7fa;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
     ".csp-b{max-width:86%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}" +
-    ".csp-b.b{align-self:flex-start;background:#fff;border:1px solid #e2e7ee;border-bottom-left-radius:4px}" +
-    ".csp-b.u{align-self:flex-end;background:#0B1B3A;color:#fff;border-bottom-right-radius:4px}" +
+    ".csp-b.csp-bot{align-self:flex-start;background:#fff;border:1px solid #e2e7ee;border-bottom-left-radius:4px}" +
+    ".csp-b.csp-usr{align-self:flex-end;background:#0B1B3A;color:#fff;border-bottom-right-radius:4px}" +
     ".csp-b a{color:#8a6500;font-weight:600;text-decoration:underline}" +
     ".csp-d{display:inline-flex;gap:4px;align-items:center;height:20px}.csp-d i{width:7px;height:7px;border-radius:50%;background:#9aa6b5;animation:cspd 1.2s infinite}" +
     ".csp-d i:nth-child(2){animation-delay:.2s}.csp-d i:nth-child(3){animation-delay:.4s}" +
@@ -88,7 +88,7 @@
     ".csp-s{flex:none;height:40px;padding:0 16px;border:0;border-radius:12px;background:#C9973A;color:#0B1B3A;font:700 14px 'Plus Jakarta Sans',Inter,system-ui,sans-serif;cursor:pointer}" +
     ".csp-s:disabled{opacity:.5;cursor:default}" +
     ".csp-n{margin:6px 2px 0;font-size:11.5px;color:#5b6675;line-height:1.4}.csp-n a{color:#5b6675;text-decoration:underline}" +
-    "@media(max-width:520px){.csp{inset:0;width:auto;max-width:none;height:100vh;height:100dvh;border-radius:0;border:0;bottom:0;right:0}.csw.hide{display:none}}" +
+    "@media(max-width:520px){.csp{inset:0;width:auto;max-width:none;height:100vh;height:100dvh;border-radius:0;border:0;bottom:0;right:0}.csw.csw-hide{display:none}}" +
     "@media(max-width:360px){.csw span{display:none}.csw{padding:12px}}" +
     "@media(prefers-reduced-motion:reduce){.csp-d i{animation:none;opacity:.6}}" +
     "@media print{.csw,.csp{display:none}}";
@@ -107,7 +107,7 @@
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span></span>';
   btn.querySelector("span").textContent = T.label;
 
-  var panel = el("section", "csp");
+  var panel = el("div", "csp");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", T.title);
 
@@ -155,7 +155,7 @@
     if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
   }
   function bubble(role, text) {
-    var b = el("div", "csp-b " + (role === "u" ? "u" : "b"));
+    var b = el("div", "csp-b " + (role === "u" ? "csp-usr" : "csp-bot"));
     fill(b, text);
     list.appendChild(b);
     scrollDown();
@@ -169,7 +169,7 @@
   }
   var typingEl = null;
   function showTyping() {
-    typingEl = el("div", "csp-b b");
+    typingEl = el("div", "csp-b csp-bot");
     typingEl.setAttribute("role", "status");
     typingEl.setAttribute("aria-label", T.typing);
     typingEl.innerHTML = '<span class="csp-d"><i></i><i></i><i></i></span>';
@@ -208,22 +208,22 @@
     }).then(function () {
       clearTimeout(timer);
       setBusy(false);
-      if (panel.classList.contains("on")) ta.focus();
+      if (panel.classList.contains("csp-on")) ta.focus();
     });
   }
 
   // ---------- buka / tutup ----------
   var isMobile = function () { return window.matchMedia && window.matchMedia("(max-width:520px)").matches; };
   function open() {
-    panel.classList.add("on");
+    panel.classList.add("csp-on");
     btn.setAttribute("aria-expanded", "true");
-    if (isMobile()) { btn.classList.add("hide"); document.documentElement.style.overflow = "hidden"; }
+    if (isMobile()) { btn.classList.add("csw-hide"); document.documentElement.style.overflow = "hidden"; }
     scrollDown();
     setTimeout(function () { ta.focus(); }, 50);
   }
   function close() {
-    panel.classList.remove("on");
-    btn.classList.remove("hide");
+    panel.classList.remove("csp-on");
+    btn.classList.remove("csw-hide");
     btn.setAttribute("aria-expanded", "false");
     document.documentElement.style.overflow = "";
     btn.focus();
@@ -237,7 +237,7 @@
     ta.focus();
   }
 
-  btn.addEventListener("click", function () { panel.classList.contains("on") ? close() : open(); });
+  btn.addEventListener("click", function () { panel.classList.contains("csp-on") ? close() : open(); });
   bClose.addEventListener("click", close);
   bReset.addEventListener("click", reset);
   bSend.addEventListener("click", send);
@@ -245,7 +245,7 @@
   ta.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("on")) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("csp-on")) close(); });
 
   // Semua tautan lama ke bot Telegram di halaman membuka chat web (tautan tetap jadi cadangan bila JS gagal).
   document.addEventListener("click", function (e) {
