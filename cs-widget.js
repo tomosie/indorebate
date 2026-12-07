@@ -10,26 +10,32 @@
   var KEY_SID = "iri_cs_sid", KEY_MSG = "iri_cs_msgs";
   var TTL = 24 * 3600 * 1000, MAX_MSGS = 40, MAX_CHARS = 1000;
 
-  var id = /^\/id(\/|$)/.test(location.pathname) || document.documentElement.lang === "id";
-  var T = id ? {
-    label: "Chat CS", title: "Chat dengan Customer Service Indorebate",
-    name: "Putri", sub: "CS Indorebate · asisten AI", close: "Tutup chat", reset: "Mulai percakapan baru",
-    ph: "Tulis pesan Anda…", send: "Kirim", typing: "Putri sedang mengetik",
-    hi: "Halo! Saya Putri, asisten virtual CS Indorebate. Tanyakan seputar rebate, validasi akun, pindah mitra, atau tools gratis.",
-    note: "Jangan kirim password trading atau kode OTP. Percakapan disimpan 24 jam.",
-    tg: "Lebih suka Telegram?", tgGo: "Buka di Telegram",
-    err: "Maaf, pesan belum terkirim. Periksa koneksi Anda lalu coba lagi, atau tulis ke support@indorebate.com.",
-    tgStart: "web_id"
-  } : {
-    label: "Chat with CS", title: "Chat with Indorebate Customer Service",
-    name: "Putri", sub: "Indorebate CS · AI assistant", close: "Close chat", reset: "Start a new conversation",
-    ph: "Type your message…", send: "Send", typing: "Putri is typing",
-    hi: "Hello! I'm Putri, Indorebate's virtual support assistant. Ask me about rebates, account validation, switching partners, or the free tools.",
-    note: "Never send your trading password or OTP codes. Conversations are kept for 24 hours.",
-    tg: "Prefer Telegram?", tgGo: "Open in Telegram",
-    err: "Sorry, your message was not sent. Please check your connection and try again, or email support@indorebate.com.",
-    tgStart: "web_en"
+  var pageLang = (/^\/id(\/|$)/.test(location.pathname) || document.documentElement.lang === "id") ? "id" : "en";
+  var TXT = {
+    id: {
+      label: "Chat CS", title: "Chat dengan Customer Service Indorebate",
+      name: "Putri", sub: "CS Indorebate · asisten AI", close: "Tutup chat", reset: "Mulai percakapan baru / ganti bahasa",
+      ph: "Tulis pesan Anda…", send: "Kirim", typing: "Putri sedang mengetik",
+      hi: "Halo! Saya Putri, asisten virtual CS Indorebate. Tanyakan seputar rebate, validasi akun, pindah mitra, atau tools gratis.",
+      note: "Jangan kirim password trading atau kode OTP. Percakapan disimpan 24 jam.",
+      tg: "Lebih suka Telegram?", tgGo: "Buka di Telegram",
+      err: "Maaf, pesan belum terkirim. Periksa koneksi Anda lalu coba lagi, atau tulis ke support@indorebate.com.",
+      tgStart: "web_id"
+    },
+    en: {
+      label: "Chat with CS", title: "Chat with Indorebate Customer Service",
+      name: "Putri", sub: "Indorebate CS · AI assistant", close: "Close chat", reset: "Start a new conversation / change language",
+      ph: "Type your message…", send: "Send", typing: "Putri is typing",
+      hi: "Hello! I'm Putri, Indorebate's virtual support assistant. Ask me about rebates, account validation, switching partners, or the free tools.",
+      note: "Never send your trading password or OTP codes. Conversations are kept for 24 hours.",
+      tg: "Prefer Telegram?", tgGo: "Open in Telegram",
+      err: "Sorry, your message was not sent. Please check your connection and try again, or email support@indorebate.com.",
+      tgStart: "web_en"
+    }
   };
+  var PICK = { t: "Silakan pilih bahasa / Please choose your language:", ph: "Pilih bahasa / Choose language" };
+  var lang = null; // dipilih pengguna: "id" | "en"
+  var T = TXT[pageLang];
 
   // ---------- penyimpanan (aman bila diblokir) ----------
   function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -47,15 +53,17 @@
     if (!s || !/^[A-Za-z0-9_-]{16,64}$/.test(s)) { s = newSid(); sset(KEY_SID, s); memSid = s; }
     return s;
   }
-  function loadMsgs() {
+  function loadState() {
     try {
       var o = JSON.parse(sget(KEY_MSG) || "null");
-      if (o && Date.now() - o.ts < TTL && Array.isArray(o.m)) return o.m;
+      if (o && Date.now() - o.ts < TTL && Array.isArray(o.m)) return { m: o.m, l: (o.l === "id" || o.l === "en") ? o.l : null };
     } catch (e) {}
-    return [];
+    return { m: [], l: null };
   }
-  var msgs = loadMsgs();
-  function saveMsgs() { sset(KEY_MSG, JSON.stringify({ ts: Date.now(), m: msgs.slice(-MAX_MSGS) })); }
+  var st0 = loadState();
+  var msgs = st0.m;
+  if (st0.l) { lang = st0.l; T = TXT[lang]; }
+  function saveMsgs() { sset(KEY_MSG, JSON.stringify({ ts: Date.now(), m: msgs.slice(-MAX_MSGS), l: lang })); }
 
   // ---------- gaya ----------
   var css =
@@ -87,6 +95,10 @@
     ".csp textarea{box-sizing:border-box;flex:1;resize:none;border:1px solid #cfd6df;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;line-height:1.4;max-height:110px;min-height:40px;color:#1b2430;background:#fff}" +
     ".csp-s{flex:none;height:40px;padding:0 16px;border:0;border-radius:12px;background:#C9973A;color:#0B1B3A;font:700 14px 'Plus Jakarta Sans',Inter,system-ui,sans-serif;cursor:pointer}" +
     ".csp-s:disabled{opacity:.5;cursor:default}" +
+    ".csp textarea:disabled{background:#eef1f5;cursor:not-allowed}" +
+    ".csp-lg{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}" +
+    ".csp-lg button{flex:1;min-width:130px;appearance:none;-webkit-appearance:none;padding:10px 12px;border-radius:10px;border:2px solid #C9973A;background:#fff;color:#0B1B3A;font:700 14px 'Plus Jakarta Sans',Inter,system-ui,sans-serif;cursor:pointer}" +
+    ".csp-lg button:hover{background:#fff6e0}" +
     ".csp-n{margin:6px 2px 0;font-size:11.5px;color:#5b6675;line-height:1.4}.csp-n a{color:#5b6675;text-decoration:underline}" +
     "@media(max-width:520px){.csp{inset:0;width:auto;max-width:none;height:100vh;height:100dvh;border-radius:0;border:0;bottom:0;right:0}.csw.csw-hide{display:none}}" +
     "@media(max-width:360px){.csw span{display:none}.csw{padding:12px}}" +
@@ -101,21 +113,21 @@
 
   var btn = el("button", "csw");
   btn.type = "button";
-  btn.setAttribute("aria-label", T.title);
+  btn.setAttribute("aria-label", TXT[pageLang].title);
   btn.setAttribute("aria-expanded", "false");
-  btn.title = T.title;
+  btn.title = TXT[pageLang].title;
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span></span>';
-  btn.querySelector("span").textContent = T.label;
+  btn.querySelector("span").textContent = TXT[pageLang].label;
 
   var panel = el("div", "csp");
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", T.title);
+  panel.setAttribute("aria-label", TXT[pageLang].title);
 
   var head = el("div", "csp-h");
   head.appendChild(el("div", "csp-a", "P"));
-  var ht = el("div", "csp-t"); ht.appendChild(el("b", "", T.name)); ht.appendChild(el("span", "", T.sub)); head.appendChild(ht);
-  var bReset = el("button", "", "↺"); bReset.type = "button"; bReset.title = T.reset; bReset.setAttribute("aria-label", T.reset);
-  var bClose = el("button", "", "×"); bClose.type = "button"; bClose.title = T.close; bClose.setAttribute("aria-label", T.close);
+  var ht = el("div", "csp-t"), htName = el("b", "", T.name), htSub = el("span", "", T.sub); ht.appendChild(htName); ht.appendChild(htSub); head.appendChild(ht);
+  var bReset = el("button", "", "↺"); bReset.type = "button";
+  var bClose = el("button", "", "×"); bClose.type = "button";
   head.appendChild(bReset); head.appendChild(bClose);
 
   var list = el("div", "csp-m");
@@ -123,12 +135,13 @@
 
   var foot = el("div", "csp-f");
   var row = el("div", "csp-r");
-  var ta = el("textarea"); ta.rows = 1; ta.maxLength = MAX_CHARS; ta.placeholder = T.ph; ta.setAttribute("aria-label", T.ph);
+  var ta = el("textarea"); ta.rows = 1; ta.maxLength = MAX_CHARS;
   var bSend = el("button", "csp-s", T.send); bSend.type = "button";
   row.appendChild(ta); row.appendChild(bSend);
-  var note = el("div", "csp-n", T.note + " ");
-  var tgA = el("a", "", T.tgGo); tgA.href = TG + T.tgStart; tgA.target = "_blank"; tgA.rel = "noopener";
-  note.appendChild(document.createTextNode(T.tg + " ")); note.appendChild(tgA);
+  var note = el("div", "csp-n");
+  var noteTxt = document.createTextNode(""), tgTxt = document.createTextNode("");
+  var tgA = el("a", ""); tgA.target = "_blank"; tgA.rel = "noopener";
+  note.appendChild(noteTxt); note.appendChild(tgTxt); note.appendChild(tgA);
   foot.appendChild(row); foot.appendChild(note);
 
   panel.appendChild(head); panel.appendChild(list); panel.appendChild(foot);
@@ -162,8 +175,41 @@
     return b;
   }
   function scrollDown() { list.scrollTop = list.scrollHeight; }
+  var busy = false;
+  function setBusy(v) { busy = v; bSend.disabled = v || !lang; }
+  function applyTexts() {
+    var asked = !!lang;
+    var L = TXT[lang || pageLang];
+    T = L;
+    htName.textContent = L.name; htSub.textContent = L.sub;
+    bReset.title = L.reset; bReset.setAttribute("aria-label", L.reset);
+    bClose.title = L.close; bClose.setAttribute("aria-label", L.close);
+    panel.setAttribute("aria-label", L.title);
+    var ph = asked ? L.ph : PICK.ph;
+    ta.placeholder = ph; ta.setAttribute("aria-label", ph);
+    ta.disabled = !asked; bSend.disabled = !asked || busy;
+    bSend.textContent = L.send;
+    noteTxt.nodeValue = L.note + " "; tgTxt.nodeValue = L.tg + " ";
+    tgA.textContent = L.tgGo; tgA.href = TG + L.tgStart;
+  }
+  function chooseLang(l) {
+    lang = l; saveMsgs();
+    applyTexts(); renderAll();
+    ta.focus();
+  }
   function renderAll() {
     list.textContent = "";
+    if (!lang) {
+      var b0 = bubble("b", PICK.t);
+      var row0 = el("div", "csp-lg");
+      [["id", "Bahasa Indonesia"], ["en", "English"]].forEach(function (x) {
+        var bt = el("button", "", x[1]); bt.type = "button";
+        bt.addEventListener("click", function () { chooseLang(x[0]); });
+        row0.appendChild(bt);
+      });
+      b0.appendChild(row0);
+      return;
+    }
     bubble("b", T.hi);
     for (var i = 0; i < msgs.length; i++) bubble(msgs[i].r, msgs[i].t);
   }
@@ -178,12 +224,11 @@
   function hideTyping() { if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl); typingEl = null; }
 
   // ---------- kirim ----------
-  var busy = false;
-  function setBusy(v) { busy = v; bSend.disabled = v; }
+  
   function autoGrow() { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 110) + "px"; }
   function send() {
     var text = ta.value.trim();
-    if (!text || busy) return;
+    if (!text || busy || !lang) return;
     setBusy(true);
     ta.value = ""; autoGrow();
     msgs.push({ r: "u", t: text }); saveMsgs();
@@ -195,7 +240,7 @@
     fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sid: getSid(), message: text, page: location.pathname }),
+      body: JSON.stringify({ sid: getSid(), message: text, lang: lang, page: location.pathname }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok || !d.reply) throw new Error("bad");
@@ -208,7 +253,7 @@
     }).then(function () {
       clearTimeout(timer);
       setBusy(false);
-      if (panel.classList.contains("csp-on")) ta.focus();
+      if (panel.classList.contains("csp-on") && lang) ta.focus();
     });
   }
 
@@ -219,7 +264,7 @@
     btn.setAttribute("aria-expanded", "true");
     if (isMobile()) { btn.classList.add("csw-hide"); document.documentElement.style.overflow = "hidden"; }
     scrollDown();
-    setTimeout(function () { ta.focus(); }, 50);
+    setTimeout(function () { if (lang) ta.focus(); }, 50);
   }
   function close() {
     panel.classList.remove("csp-on");
@@ -229,12 +274,12 @@
     btn.focus();
   }
   function reset() {
-    msgs = []; sdel(KEY_MSG);
-    renderAll();
+    msgs = []; lang = null; sdel(KEY_MSG);
+    applyTexts(); renderAll();
     try {
       fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: getSid(), action: "reset" }) }).catch(function () {});
     } catch (e) {}
-    ta.focus();
+    if (lang) ta.focus();
   }
 
   btn.addEventListener("click", function () { panel.classList.contains("csp-on") ? close() : open(); });
@@ -255,5 +300,6 @@
   });
 
   window.openCsChat = open;
+  applyTexts();
   renderAll();
 })();
