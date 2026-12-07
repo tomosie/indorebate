@@ -1,36 +1,259 @@
-// Tombol "Chat CS" mengambang: membuka Customer Service Indorebate (bot CS).
-// Pasang di tiap halaman dengan: <script src="/cs-widget.js?v=1" defer></script> sebelum </body>
+// Chat CS Indorebate langsung di situs (tanpa pindah ke Telegram).
+// Pasang di tiap halaman dengan: <script src="/cs-widget.js?v=2" defer></script> sebelum </body>
+// Memanggil API bot: POST https://indorebate-bot.vercel.app/api/cs-web
 (function () {
   if (window.__csWidget) return;
   window.__csWidget = true;
+
+  var API = "https://indorebate-bot.vercel.app/api/cs-web";
+  var TG = "https://t.me/cs_indorebate_bot?start=";
+  var KEY_SID = "iri_cs_sid", KEY_MSG = "iri_cs_msgs";
+  var TTL = 24 * 3600 * 1000, MAX_MSGS = 40, MAX_CHARS = 1000;
+
   var id = /^\/id(\/|$)/.test(location.pathname) || document.documentElement.lang === "id";
-  var en = !id;
-  var url = "https://t.me/cs_indorebate_bot?start=" + (en ? "web_en" : "web_id");
-  var label = en ? "Chat with CS" : "Chat CS";
-  var title = en ? "Chat with Indorebate Customer Service" : "Chat dengan Customer Service Indorebate";
+  var T = id ? {
+    label: "Chat CS", title: "Chat dengan Customer Service Indorebate",
+    name: "Putri", sub: "CS Indorebate · asisten AI", close: "Tutup chat", reset: "Mulai percakapan baru",
+    ph: "Tulis pesan Anda…", send: "Kirim", typing: "Putri sedang mengetik",
+    hi: "Halo! Saya Putri, asisten virtual CS Indorebate. Tanyakan seputar rebate, validasi akun, pindah mitra, atau tools gratis.",
+    note: "Jangan kirim password trading atau kode OTP. Percakapan disimpan 24 jam.",
+    tg: "Lebih suka Telegram?", tgGo: "Buka di Telegram",
+    err: "Maaf, pesan belum terkirim. Periksa koneksi Anda lalu coba lagi, atau tulis ke support@indorebate.com.",
+    tgStart: "web_id"
+  } : {
+    label: "Chat with CS", title: "Chat with Indorebate Customer Service",
+    name: "Putri", sub: "Indorebate CS · AI assistant", close: "Close chat", reset: "Start a new conversation",
+    ph: "Type your message…", send: "Send", typing: "Putri is typing",
+    hi: "Hello! I'm Putri, Indorebate's virtual support assistant. Ask me about rebates, account validation, switching partners, or the free tools.",
+    note: "Never send your trading password or OTP codes. Conversations are kept for 24 hours.",
+    tg: "Prefer Telegram?", tgGo: "Open in Telegram",
+    err: "Sorry, your message was not sent. Please check your connection and try again, or email support@indorebate.com.",
+    tgStart: "web_en"
+  };
 
+  // ---------- penyimpanan (aman bila diblokir) ----------
+  function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function sdel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  var memSid = null;
+  function newSid() {
+    var a = new Uint8Array(18), s = "";
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function getSid() {
+    var s = sget(KEY_SID) || memSid;
+    if (!s || !/^[A-Za-z0-9_-]{16,64}$/.test(s)) { s = newSid(); sset(KEY_SID, s); memSid = s; }
+    return s;
+  }
+  function loadMsgs() {
+    try {
+      var o = JSON.parse(sget(KEY_MSG) || "null");
+      if (o && Date.now() - o.ts < TTL && Array.isArray(o.m)) return o.m;
+    } catch (e) {}
+    return [];
+  }
+  var msgs = loadMsgs();
+  function saveMsgs() { sset(KEY_MSG, JSON.stringify({ ts: Date.now(), m: msgs.slice(-MAX_MSGS) })); }
+
+  // ---------- gaya ----------
   var css =
-    ".csw{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:8px;" +
-    "padding:12px 18px;border-radius:999px;background:#0B1B3A;color:#fff;border:2px solid #C9973A;text-decoration:none;" +
+    ".csw{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:8px;cursor:pointer;" +
+    "padding:12px 18px;border-radius:999px;background:#0B1B3A;color:#fff;border:2px solid #C9973A;" +
     "font:600 14px/1 'Plus Jakarta Sans',Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(11,27,58,.28);transition:background-color .15s}" +
-    ".csw:hover{background:#14305e}.csw:focus-visible{outline:3px solid #E8B84B;outline-offset:2px}" +
+    ".csw:hover{background:#14305e}.csw:focus-visible,.csp button:focus-visible,.csp a:focus-visible,.csp textarea:focus-visible{outline:3px solid #E8B84B;outline-offset:2px}" +
     ".csw svg{width:20px;height:20px;fill:none;stroke:#E8B84B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}" +
+    ".csp,.csp *{box-sizing:border-box}" +
+    ".csp{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:41;width:370px;max-width:calc(100vw - 32px);" +
+    "height:min(560px,calc(100vh - 110px));height:min(560px,calc(100dvh - 110px));display:none;flex-direction:column;background:#fff;color:#1b2430;" +
+    "border:1px solid #d9dee5;border-radius:16px;box-shadow:0 12px 40px rgba(11,27,58,.28);overflow:hidden;font:400 14.5px/1.5 'Plus Jakarta Sans',Inter,system-ui,sans-serif}" +
+    ".csp.on{display:flex}" +
+    ".csp-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#0B1B3A;color:#fff;flex:none;padding-top:calc(12px + env(safe-area-inset-top,0px))}" +
+    ".csp-a{width:36px;height:36px;border-radius:50%;background:#C9973A;color:#0B1B3A;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}" +
+    ".csp-t{flex:1;min-width:0}.csp-t b{display:block;font-size:15px}.csp-t span{display:block;font-size:12px;color:#c8d2e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".csp-h button{background:transparent;border:0;color:#fff;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}" +
+    ".csp-h button:hover{background:rgba(255,255,255,.12)}" +
+    ".csp-m{flex:1;overflow-y:auto;padding:14px;background:#f5f7fa;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
+    ".csp-b{max-width:86%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}" +
+    ".csp-b.b{align-self:flex-start;background:#fff;border:1px solid #e2e7ee;border-bottom-left-radius:4px}" +
+    ".csp-b.u{align-self:flex-end;background:#0B1B3A;color:#fff;border-bottom-right-radius:4px}" +
+    ".csp-b a{color:#8a6500;font-weight:600;text-decoration:underline}" +
+    ".csp-d{display:inline-flex;gap:4px;align-items:center;height:20px}.csp-d i{width:7px;height:7px;border-radius:50%;background:#9aa6b5;animation:cspd 1.2s infinite}" +
+    ".csp-d i:nth-child(2){animation-delay:.2s}.csp-d i:nth-child(3){animation-delay:.4s}" +
+    "@keyframes cspd{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}" +
+    ".csp-f{flex:none;border-top:1px solid #e2e7ee;background:#fff;padding:10px 12px calc(8px + env(safe-area-inset-bottom,0px))}" +
+    ".csp-r{display:flex;gap:8px;align-items:flex-end}" +
+    ".csp textarea{box-sizing:border-box;flex:1;resize:none;border:1px solid #cfd6df;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;line-height:1.4;max-height:110px;min-height:40px;color:#1b2430;background:#fff}" +
+    ".csp-s{flex:none;height:40px;padding:0 16px;border:0;border-radius:12px;background:#C9973A;color:#0B1B3A;font:700 14px 'Plus Jakarta Sans',Inter,system-ui,sans-serif;cursor:pointer}" +
+    ".csp-s:disabled{opacity:.5;cursor:default}" +
+    ".csp-n{margin:6px 2px 0;font-size:11.5px;color:#5b6675;line-height:1.4}.csp-n a{color:#5b6675;text-decoration:underline}" +
+    "@media(max-width:520px){.csp{inset:0;width:auto;max-width:none;height:100vh;height:100dvh;border-radius:0;border:0;bottom:0;right:0}.csw.hide{display:none}}" +
     "@media(max-width:360px){.csw span{display:none}.csw{padding:12px}}" +
-    "@media print{.csw{display:none}}";
-
+    "@media(prefers-reduced-motion:reduce){.csp-d i{animation:none;opacity:.6}}" +
+    "@media print{.csw,.csp{display:none}}";
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
 
-  var a = document.createElement("a");
-  a.className = "csw";
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.setAttribute("aria-label", title);
-  a.title = title;
-  a.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 2.5 10.5l6.5 2.5 2.5 6.5z"/><path d="M21.5 3 9 13"/></svg><span></span>';
-  a.querySelector("span").textContent = label;
-  document.body.appendChild(a);
+  // ---------- DOM ----------
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  var btn = el("button", "csw");
+  btn.type = "button";
+  btn.setAttribute("aria-label", T.title);
+  btn.setAttribute("aria-expanded", "false");
+  btn.title = T.title;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span></span>';
+  btn.querySelector("span").textContent = T.label;
+
+  var panel = el("section", "csp");
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", T.title);
+
+  var head = el("div", "csp-h");
+  head.appendChild(el("div", "csp-a", "P"));
+  var ht = el("div", "csp-t"); ht.appendChild(el("b", "", T.name)); ht.appendChild(el("span", "", T.sub)); head.appendChild(ht);
+  var bReset = el("button", "", "↺"); bReset.type = "button"; bReset.title = T.reset; bReset.setAttribute("aria-label", T.reset);
+  var bClose = el("button", "", "×"); bClose.type = "button"; bClose.title = T.close; bClose.setAttribute("aria-label", T.close);
+  head.appendChild(bReset); head.appendChild(bClose);
+
+  var list = el("div", "csp-m");
+  list.setAttribute("role", "log"); list.setAttribute("aria-live", "polite");
+
+  var foot = el("div", "csp-f");
+  var row = el("div", "csp-r");
+  var ta = el("textarea"); ta.rows = 1; ta.maxLength = MAX_CHARS; ta.placeholder = T.ph; ta.setAttribute("aria-label", T.ph);
+  var bSend = el("button", "csp-s", T.send); bSend.type = "button";
+  row.appendChild(ta); row.appendChild(bSend);
+  var note = el("div", "csp-n", T.note + " ");
+  var tgA = el("a", "", T.tgGo); tgA.href = TG + T.tgStart; tgA.target = "_blank"; tgA.rel = "noopener";
+  note.appendChild(document.createTextNode(T.tg + " ")); note.appendChild(tgA);
+  foot.appendChild(row); foot.appendChild(note);
+
+  panel.appendChild(head); panel.appendChild(list); panel.appendChild(foot);
+  document.body.appendChild(btn);
+  document.body.appendChild(panel);
+
+  // ---------- render pesan (teks aman; hanya tautan indorebate.com & email dukungan yang diklik) ----------
+  var LINK = /(https:\/\/(?:www\.)?indorebate\.com[^\s<>"']*|support@indorebate\.com)/g;
+  function fill(node, text) {
+    var last = 0, m;
+    LINK.lastIndex = 0;
+    while ((m = LINK.exec(text))) {
+      var u = m[0], trail = (u.match(/[.,;:!?)\]]+$/) || [""])[0];
+      if (trail) u = u.slice(0, -trail.length);
+      if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var a = document.createElement("a");
+      a.textContent = u;
+      a.href = u.indexOf("@") > 0 ? "mailto:" + u : u;
+      if (u.indexOf("@") < 0) { a.target = "_blank"; a.rel = "noopener"; }
+      node.appendChild(a);
+      last = m.index + u.length;
+      LINK.lastIndex = last;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function bubble(role, text) {
+    var b = el("div", "csp-b " + (role === "u" ? "u" : "b"));
+    fill(b, text);
+    list.appendChild(b);
+    scrollDown();
+    return b;
+  }
+  function scrollDown() { list.scrollTop = list.scrollHeight; }
+  function renderAll() {
+    list.textContent = "";
+    bubble("b", T.hi);
+    for (var i = 0; i < msgs.length; i++) bubble(msgs[i].r, msgs[i].t);
+  }
+  var typingEl = null;
+  function showTyping() {
+    typingEl = el("div", "csp-b b");
+    typingEl.setAttribute("role", "status");
+    typingEl.setAttribute("aria-label", T.typing);
+    typingEl.innerHTML = '<span class="csp-d"><i></i><i></i><i></i></span>';
+    list.appendChild(typingEl); scrollDown();
+  }
+  function hideTyping() { if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl); typingEl = null; }
+
+  // ---------- kirim ----------
+  var busy = false;
+  function setBusy(v) { busy = v; bSend.disabled = v; }
+  function autoGrow() { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 110) + "px"; }
+  function send() {
+    var text = ta.value.trim();
+    if (!text || busy) return;
+    setBusy(true);
+    ta.value = ""; autoGrow();
+    msgs.push({ r: "u", t: text }); saveMsgs();
+    bubble("u", text);
+    showTyping();
+
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 28000);
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: getSid(), message: text, page: location.pathname }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.reply) throw new Error("bad");
+      hideTyping();
+      msgs.push({ r: "b", t: d.reply }); saveMsgs();
+      bubble("b", d.reply);
+    }).catch(function () {
+      hideTyping();
+      bubble("b", T.err);
+    }).then(function () {
+      clearTimeout(timer);
+      setBusy(false);
+      if (panel.classList.contains("on")) ta.focus();
+    });
+  }
+
+  // ---------- buka / tutup ----------
+  var isMobile = function () { return window.matchMedia && window.matchMedia("(max-width:520px)").matches; };
+  function open() {
+    panel.classList.add("on");
+    btn.setAttribute("aria-expanded", "true");
+    if (isMobile()) { btn.classList.add("hide"); document.documentElement.style.overflow = "hidden"; }
+    scrollDown();
+    setTimeout(function () { ta.focus(); }, 50);
+  }
+  function close() {
+    panel.classList.remove("on");
+    btn.classList.remove("hide");
+    btn.setAttribute("aria-expanded", "false");
+    document.documentElement.style.overflow = "";
+    btn.focus();
+  }
+  function reset() {
+    msgs = []; sdel(KEY_MSG);
+    renderAll();
+    try {
+      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: getSid(), action: "reset" }) }).catch(function () {});
+    } catch (e) {}
+    ta.focus();
+  }
+
+  btn.addEventListener("click", function () { panel.classList.contains("on") ? close() : open(); });
+  bClose.addEventListener("click", close);
+  bReset.addEventListener("click", reset);
+  bSend.addEventListener("click", send);
+  ta.addEventListener("input", autoGrow);
+  ta.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("on")) close(); });
+
+  // Semua tautan lama ke bot Telegram di halaman membuka chat web (tautan tetap jadi cadangan bila JS gagal).
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="cs_indorebate_bot"]') : null;
+    if (a && !panel.contains(a)) { e.preventDefault(); open(); }
+  });
+
+  window.openCsChat = open;
+  renderAll();
 })();
