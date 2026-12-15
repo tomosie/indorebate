@@ -10,7 +10,7 @@
   var KEY_SID = "iri_cs_sid", KEY_MSG = "iri_cs_msgs";
   var TTL = 24 * 3600 * 1000, MAX_MSGS = 40, MAX_CHARS = 1000;
 
-  var pageLang = (/^\/id(\/|$)/.test(location.pathname) || document.documentElement.lang === "id") ? "id" : "en";
+  var pageLang = (/^\/ms(\/|$)/.test(location.pathname) || document.documentElement.lang === "ms") ? "ms" : ((/^\/id(\/|$)/.test(location.pathname) || document.documentElement.lang === "id") ? "id" : "en");
   var TXT = {
     id: {
       label: "Chat CS", title: "Chat dengan Customer Service Indorebate",
@@ -21,6 +21,16 @@
       tg: "Lebih suka Telegram?", tgGo: "Buka di Telegram",
       err: "Maaf, pesan belum terkirim. Periksa koneksi Anda lalu coba lagi, atau tulis ke support@indorebate.com.",
       tgStart: "web_id"
+    },
+    ms: {
+      label: "Sembang CS", title: "Sembang dengan Khidmat Pelanggan Indorebate",
+      name: "Putri", sub: "CS Indorebate · pembantu AI", close: "Tutup sembang", reset: "Mulakan perbualan baharu / tukar bahasa",
+      ph: "Taip mesej anda…", send: "Hantar", typing: "Putri sedang menaip",
+      hi: "Helo! Saya Putri, pembantu maya CS Indorebate. Tanya tentang rebat, pengesahan akaun, tukar rakan kongsi atau alat percuma.",
+      note: "Jangan hantar kata laluan trading atau kod OTP. Perbualan disimpan selama 24 jam.",
+      tg: "Lebih suka Telegram?", tgGo: "Buka di Telegram",
+      err: "Maaf, mesej belum dihantar. Semak sambungan anda kemudian cuba lagi, atau tulis kepada support@indorebate.com.",
+      tgStart: "web_ms"
     },
     en: {
       label: "Chat with CS", title: "Chat with Indorebate Customer Service",
@@ -33,8 +43,8 @@
       tgStart: "web_en"
     }
   };
-  var PICK = { t: "Silakan pilih bahasa / Please choose your language:", ph: "Pilih bahasa / Choose language" };
-  var lang = null; // dipilih pengguna: "id" | "en"
+  var PICK = { t: "Silakan pilih bahasa / Sila pilih bahasa / Please choose your language:", ph: "Pilih bahasa / Pilih bahasa / Choose language" };
+  var lang = null; // dipilih pengguna: "id" | "ms" | "en"
   var T = TXT[pageLang];
 
   // ---------- penyimpanan (aman bila diblokir) ----------
@@ -56,7 +66,7 @@
   function loadState() {
     try {
       var o = JSON.parse(sget(KEY_MSG) || "null");
-      if (o && Date.now() - o.ts < TTL && Array.isArray(o.m)) return { m: o.m, l: (o.l === "id" || o.l === "en") ? o.l : null };
+      if (o && Date.now() - o.ts < TTL && Array.isArray(o.m)) return { m: o.m, l: (o.l === "id" || o.l === "en" || o.l === "ms") ? o.l : null };
     } catch (e) {}
     return { m: [], l: null };
   }
@@ -202,7 +212,7 @@
     if (!lang) {
       var b0 = bubble("b", PICK.t);
       var row0 = el("div", "csp-lg");
-      [["id", "Bahasa Indonesia"], ["en", "English"]].forEach(function (x) {
+      [["id", "Bahasa Indonesia"], ["ms", "Bahasa Melayu"], ["en", "English"]].forEach(function (x) {
         var bt = el("button", "", x[1]); bt.type = "button";
         bt.addEventListener("click", function () { chooseLang(x[0]); });
         row0.appendChild(bt);
