@@ -59,7 +59,7 @@
       var text;
       if (isPct) {
         text = T.d_pct.replace('{sp}',num(sp)).replace('{pv}',num(parseFloat(pointValue(spec).toFixed(4)).toString())).replace('{cost}',nf(r.cost,2,2)).replace('{pct}',num(a.pct)).replace('{unit}',a.unit).replace('{per}',nf(r.perLot,2,3));
-        if (spec.usdBaseRate) text += T.d_ref.replace('{pair}',key).replace('{rate}',num(spec.usdBaseRate));
+        if (spec.usdBaseRate) text += T.d_ref.replace('{pair}',spec.refPair||key).replace('{rate}',num(spec.usdBaseRate));
       } else { text = T.d_fixed.replace('{unit}',a.unit).replace('{per}',nf(r.perLot,2,3)); }
       if (a.unit==='USC') text += ' · ' + T.d_cent;
       det.textContent = text;
