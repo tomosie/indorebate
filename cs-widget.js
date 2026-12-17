@@ -7,6 +7,7 @@
 
   var API = "https://indorebate-bot.vercel.app/api/cs-web";
   var TG = "https://t.me/cs_indorebate_bot?start=";
+  var AVATAR = "/images/cs-putri.webp"; // foto profil CS; bila file belum ada, otomatis kembali ke huruf "P"
   var KEY_SID = "iri_cs_sid", KEY_MSG = "iri_cs_msgs";
   var TTL = 24 * 3600 * 1000, MAX_MSGS = 40, MAX_CHARS = 1000;
 
@@ -89,6 +90,7 @@
     ".csp.csp-on{display:flex}" +
     ".csp-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#0B1B3A;color:#fff;flex:none;padding-top:calc(12px + env(safe-area-inset-top,0px))}" +
     ".csp-a{width:36px;height:36px;border-radius:50%;background:#C9973A;color:#0B1B3A;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}" +
+    ".csp-a img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}" +
     ".csp-t{flex:1;min-width:0}.csp-t b{display:block;font-size:15px}.csp-t span{display:block;font-size:12px;color:#c8d2e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".csp-h button{background:transparent;border:0;color:#fff;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}" +
     ".csp-h button:hover{background:rgba(255,255,255,.12)}" +
@@ -134,7 +136,12 @@
   panel.setAttribute("aria-label", TXT[pageLang].title);
 
   var head = el("div", "csp-h");
-  head.appendChild(el("div", "csp-a", "P"));
+  var av = el("div", "csp-a", "P");
+  var avImg = document.createElement("img");
+  avImg.alt = "Putri"; avImg.width = 36; avImg.height = 36; avImg.decoding = "async";
+  avImg.onload = function () { av.textContent = ""; av.appendChild(avImg); };
+  avImg.src = AVATAR; // jika gagal dimuat, huruf "P" tetap tampil
+  head.appendChild(av);
   var ht = el("div", "csp-t"), htName = el("b", "", T.name), htSub = el("span", "", T.sub); ht.appendChild(htName); ht.appendChild(htSub); head.appendChild(ht);
   var bReset = el("button", "", "↺"); bReset.type = "button";
   var bClose = el("button", "", "×"); bClose.type = "button";
