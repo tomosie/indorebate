@@ -10,8 +10,10 @@
     function nf(n,min,max){ return n.toLocaleString(T.loc,{minimumFractionDigits:min,maximumFractionDigits:max}); }
     function clean(x){ return parseFloat(x.toFixed(8)).toString(); }
     function pointValue(spec){ return spec.contractSize * spec.pointSize / (spec.usdBaseRate || 1); }
+    function fixedRate(acct, pairKey){ return acct.model === 'fixed' ? acct.fixed[pairKey] : (acct.fixedPairs && acct.fixedPairs[pairKey]); }
+    function isFixed(acct, pairKey){ return fixedRate(acct, pairKey) !== undefined; }
     function computeRebate(acct, spec, pairKey, spreadPts, lots){
-      if (acct.model === 'fixed') { var f = acct.fixed[pairKey]; return { perLot: f, total: f * lots, cost: null }; }
+      if (isFixed(acct, pairKey)) { var f = fixedRate(acct, pairKey); return { perLot: f, total: f * lots, cost: null }; }
       var cost = spreadPts * pointValue(spec), per = cost * acct.pct / 100;
       return { perLot: per, total: per * lots, cost: cost };
     }
@@ -42,7 +44,7 @@
     }
     function hint(spec){ $('spreadHint').textContent = T.hint_spread.replace('{ex}', num(spec.example)).replace('{price}', num(clean(spec.example*spec.pointSize))); }
     function render(){
-      var a=account(), key=pairEl.value, isPct=a.model==='spread_pct', spec=isPct?broker().symbols[key]:null;
+      var a=account(), key=pairEl.value, isPct=!isFixed(a,key), spec=isPct?broker().symbols[key]:null;
       $('spreadField').style.display = isPct ? '' : 'none';
       if (isPct) hint(spec);
       var lots = parseFloat(lotEl.value); if (!(lots>=0)) lots = 0;
