@@ -298,8 +298,8 @@ body{overflow-x:hidden}
       <label class="rc-field"><span class="rc-lbl">Broker</span><select data-rc="broker"></select></label>
       <label class="rc-field"><span class="rc-lbl">Account Type</span><select data-rc="account"></select></label>
       <label class="rc-field"><span class="rc-lbl">Pair (Symbol)</span><select data-rc="pair"></select></label>
-      <label class="rc-field"><span class="rc-lbl">Total Lots</span><input data-rc="lot" type="number" inputmode="decimal" min="0" step="0.01" value="1"><span class="rc-hint">Enter the lots as shown in MT5 (cent lots for Cent accounts).</span></label>
-      <label class="rc-field rc-full" data-rc="spreadField"><span class="rc-lbl">Spread (points)</span><input data-rc="spread" type="number" inputmode="decimal" min="0" step="any" placeholder="25"><span class="rc-hint" data-rc="spreadHint"></span><span class="rc-warn" data-rc="spreadWarn">This spread looks very large. Please double-check the value in your MT5.</span></label>
+      <label class="rc-field"><span class="rc-lbl">Total Lots</span><input data-rc="lot" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" pattern="[0-9]*[.,]?[0-9]*" value="1"><span class="rc-hint">Enter the lots as shown in MT5 (cent lots for Cent accounts).</span></label>
+      <label class="rc-field rc-full" data-rc="spreadField"><span class="rc-lbl">Spread (points)</span><input data-rc="spread" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" pattern="[0-9]*[.,]?[0-9]*" placeholder="25"><span class="rc-hint" data-rc="spreadHint"></span><span class="rc-warn" data-rc="spreadWarn">This spread looks very large. Please double-check the value in your MT5.</span></label>
     </div>
     <div class="rc-result" aria-live="polite">
       <div class="rc-r-label">Estimated Rebate</div>
@@ -354,8 +354,8 @@ body{overflow-x:hidden}
 </footer>
 </div>
 
-<script src="/rebate-rates.js?v=4"></script>
-<script src="/rebate-calc.js?v=4"></script>
+<script src="/rebate-rates.js?v=5"></script>
+<script src="/rebate-calc.js?v=5"></script>
 <script>(function(){var hd=document.getElementById('hd'),mb=document.getElementById('mb');mb.addEventListener('click',function(){var o=hd.classList.toggle('open');mb.setAttribute('aria-expanded',o)});document.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',function(){hd.classList.remove('open');mb.setAttribute('aria-expanded',false)})});})();</script>
 <script src="/cs-widget.js?v=2" defer></script>
 <script>(function(){function c(){var d=document.querySelector('.lang[open]');if(d)d.removeAttribute('open');return d}document.addEventListener('click',function(e){var d=document.querySelector('.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open')});document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=c();if(d)d.querySelector('summary').focus()}})})();</script>

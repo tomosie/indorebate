@@ -9,6 +9,10 @@
     function num(v){ var s=String(v); return T.loc==='id-ID' ? s.replace('.',',') : s; }
     function nf(n,min,max){ return n.toLocaleString(T.loc,{minimumFractionDigits:min,maximumFractionDigits:max}); }
     function clean(x){ return parseFloat(x.toFixed(8)).toString(); }
+    // Input teks (bukan type=number) agar keypad iPhone/Android menampilkan pemisah desimal sesuai pengaturan wilayah:
+    // titik atau koma diterima. Karakter selain angka dan satu pemisah dibuang.
+    function toNum(v){ return parseFloat(String(v).replace(/\s/g,'').replace(',', '.')); }
+    function sanitize(el){ var v=el.value, s=v.replace(/[^0-9.,]/g,''), i=s.search(/[.,]/); if (i>=0) s=s.slice(0,i+1)+s.slice(i+1).replace(/[.,]/g,''); if (s!==v) el.value=s; }
     function pointValue(spec){ return spec.contractSize * spec.pointSize / (spec.usdBaseRate || 1); }
     function fixedRate(acct, pairKey){ return acct.model === 'fixed' ? acct.fixed[pairKey] : (acct.fixedPairs && acct.fixedPairs[pairKey]); }
     function isFixed(acct, pairKey){ return fixedRate(acct, pairKey) !== undefined; }
@@ -47,8 +51,8 @@
       var a=account(), key=pairEl.value, isPct=!isFixed(a,key), spec=isPct?broker().symbols[key]:null;
       $('spreadField').style.display = isPct ? '' : 'none';
       if (isPct) hint(spec);
-      var lots = parseFloat(lotEl.value); if (!(lots>=0)) lots = 0;
-      var sp = parseFloat(spreadEl.value);
+      var lots = toNum(lotEl.value); if (!(lots>=0)) lots = 0;
+      var sp = toNum(spreadEl.value);
       $('spreadWarn').style.display = (isPct && sp>spec.maxPoints) ? 'block' : 'none';
       var main=$('rMain'), per=$('rPer'), det=$('rDetail');
       if (isPct && !(sp>=0)) { main.textContent='—'; per.textContent='—'; det.textContent=T.r_empty; renderMin(a, null, lots); return; }
@@ -76,7 +80,7 @@
     brokerEl.addEventListener('change', function(){ pairEl.innerHTML=''; fillAccounts(); fillPairs(); renderBrokerUi(); render(); });
     acctEl.addEventListener('change', function(){ fillPairs(); render(); });
     pairEl.addEventListener('change', render);
-    spreadEl.addEventListener('input', render); lotEl.addEventListener('input', render);
+    spreadEl.addEventListener('input', function(){ sanitize(spreadEl); render(); }); lotEl.addEventListener('input', function(){ sanitize(lotEl); render(); });
   }
   function start(){ if (!window.REBATE_RATES) return; Array.prototype.forEach.call(document.querySelectorAll('[data-rc-root]'), init); }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
